@@ -3,8 +3,16 @@
 
 #include <iostream>
 
-void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
     glViewport(0, 0, width, height);
+}
+
+// Process input of the window
+void process_input(GLFWwindow* window) {
+    // If i press ESCAPE key I close the window
+    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+        glfwSetWindowShouldClose(window, true);
+    }
 }
 
 int main() {
@@ -43,6 +51,8 @@ int main() {
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
+        process_input(window);
+
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
