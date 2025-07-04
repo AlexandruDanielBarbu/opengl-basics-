@@ -38,7 +38,15 @@ int main() {
     glViewport(0, 0, 1920, 1080);
 
     // The callback for the resize of my window
+    // Ideally the callback must be set after creating the window and before the render loop!
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
+    // Render loop
+    while (!glfwWindowShouldClose(window)) {
+        glfwSwapBuffers(window);
+        glfwPollEvents();
+    }
+
+    glfwTerminate();
     return 0;
 }
