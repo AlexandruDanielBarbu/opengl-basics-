@@ -51,8 +51,16 @@ int main() {
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
+        // Input
         process_input(window);
 
+
+        // Rendering
+        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+
+        // Events
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
