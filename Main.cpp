@@ -3,20 +3,42 @@
 
 #include <iostream>
 
+void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    glViewport(0, 0, width, height);
+}
+
 int main() {
+    // Initialize the context
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
+    // Create window
     GLFWwindow* window = glfwCreateWindow(1920, 1080, "MY First OpenGL Window", NULL, NULL);
 
+    // Window creation error check
     if (window == NULL) {
         std::cerr << "Failed to open the window" << std::endl;
         glfwTerminate();
         return -1;
     }
 
+    // Set my window as current context
     glfwMakeContextCurrent(window);
+    
+    // Was glad loaded check
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+        std::cerr << "Failed to initialize GLAD" << std::endl;
+        glfwTerminate();
+        return -1;
+    }
+
+    // Set the GL viewport
+    glViewport(0, 0, 1920, 1080);
+
+    // The callback for the resize of my window
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+
     return 0;
 }
