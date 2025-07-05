@@ -49,6 +49,18 @@ int main() {
     // Ideally the callback must be set after creating the window and before the render loop!
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
+    // Testing triangle vertices
+    float vertices[] = {
+        -0.5f, -0.5f, 0.0f,
+        0.5f, -0.5f, 0.0f,
+        0.0f, 0.5f, 0.0f
+    };
+    
+    // Vertex Buffer Object
+    unsigned int VBO;
+    glGenBuffers(1, &VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
     // Render loop
     while (!glfwWindowShouldClose(window)) {
         // Input
