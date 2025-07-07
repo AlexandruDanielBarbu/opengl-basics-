@@ -80,11 +80,26 @@ int main() {
 
     // Testing triangle vertices
     float vertices[] = {
-        -0.5f, -0.5f, 0.0f,
-        0.5f, -0.5f, 0.0f,
-        0.0f, 0.5f, 0.0f
+        0.5f, 0.5f, 0.0f,   // top right
+        0.5f, -0.5f, 0.0f,  // bottom right
+        -0.5f, -0.5f, 0.0f, // bottom left
+        -0.5f, 0.5f, 0.0f   // top left
     };
     
+    unsigned int indices[] = {
+        0, 1, 2, // first triangle
+        1, 2, 3 // second triangle
+    };
+
+#pragma region EBO setup
+
+    unsigned int EBO;
+    glGenBuffers(1, &EBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+#pragma endregion
+
 #pragma region VBO setup
 
     // Vertex Buffer Object
@@ -154,8 +169,10 @@ int main() {
     unsigned int VAO;
     glGenVertexArrays(1, &VAO);                                                 // 1. Generate VAO           
     glBindVertexArray(VAO);                                                     // 2. Bind VAO for initialization
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);                                         // 3. Tell VAO to use the VBO
     
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);                                         // 3. Tell VAO to use the VBO
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);                                 // 4. Tell VAO to use the EBO
+
     // Tell OpenGL how to read the vertex data
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
@@ -164,6 +181,7 @@ int main() {
 
     glBindVertexArray(0);                                                       // Unbind VAO
     glBindBuffer(GL_ARRAY_BUFFER, 0);                                           // Unbind VBO
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);                                   // Unbind EBO
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
@@ -180,7 +198,8 @@ int main() {
         // 2. Use program, bind VAO, draw
         glUseProgram(shaderProgram);
         glBindVertexArray(VAO);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        //glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
         // 3. Cleanup - unbind VAO
         glBindVertexArray(0);
