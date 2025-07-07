@@ -3,6 +3,8 @@
 
 #include <iostream>
 
+#pragma region Shaders code
+
 const char* vertexShaderSource = "#version 330 core\n"
 "layout (location = 0) in vec3 aPos;\n"
 "void main()\n"
@@ -17,6 +19,11 @@ const char* fragmentShaderSource = "#version 330 core\n"
 " FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
 "}\0";
 
+#pragma endregion
+
+
+#pragma region Callbacks
+
 void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
     glViewport(0, 0, width, height);
 }
@@ -29,7 +36,13 @@ void process_input(GLFWwindow* window) {
     }
 }
 
+#pragma endregion
+
+
 int main() {
+
+#pragma region Window, Viewport and Callback setups
+
     // Initialize the context
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -63,6 +76,8 @@ int main() {
     // Ideally the callback must be set after creating the window and before the render loop!
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
+#pragma endregion
+
     // Testing triangle vertices
     float vertices[] = {
         -0.5f, -0.5f, 0.0f,
@@ -70,11 +85,17 @@ int main() {
         0.0f, 0.5f, 0.0f
     };
     
+#pragma region VBO setup
+
     // Vertex Buffer Object
     unsigned int VBO;
-    glGenBuffers(1, &VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glGenBuffers(1, &VBO);                                                      // 1. Generate VBO
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);                                         // 2. Bind the buffer
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);  // 3. Populate the buffer with data
+
+#pragma endregion
+
+#pragma region Compiling and linking shaders
 
     // Vertex shader of my triangle
     unsigned int vertexShader;
@@ -125,11 +146,24 @@ int main() {
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
     
+#pragma endregion
+
+#pragma region VAO setup
+
+    // Vertex Array Object  - VAO
+    unsigned int VAO;
+    glGenVertexArrays(1, &VAO);                                                 // 1. Generate VAO           
+    glBindVertexArray(VAO);                                                     // 2. Bind VAO for initialization
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);                                         // 3. Tell VAO to use the VBO
+    
     // Tell OpenGL how to read the vertex data
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
-    glUseProgram(shaderProgram);
+#pragma endregion
+
+    glBindVertexArray(0);                                                       // Unbind VAO
+    glBindBuffer(GL_ARRAY_BUFFER, 0);                                           // Unbind VBO
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
@@ -137,10 +171,21 @@ int main() {
         process_input(window);
 
 
-        // Rendering
+#pragma region Rendering
+        
+        // 1. Clear screen
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
+        // 2. Use program, bind VAO, draw
+        glUseProgram(shaderProgram);
+        glBindVertexArray(VAO);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+
+        // 3. Cleanup - unbind VAO
+        glBindVertexArray(0);
+
+#pragma endregion
 
         // Events
         glfwSwapBuffers(window);
