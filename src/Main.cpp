@@ -2,6 +2,7 @@
 #include <GLFW/glfw3.h>
 
 #include <iostream>
+#include <cmath>
 
 #pragma region Shaders code
 
@@ -25,9 +26,10 @@ const char* fragmentShaderSource = "#version 330 core\n"
 
 const char* fragmentShaderSource2 = "#version 330 core\n"
 "out vec4 FragColor;\n"
+"uniform vec4 ourColor;\n"
 "void main()\n"
 "{\n"
-" FragColor = vec4(1.0f, 1.0f, 0.0f, 1.0f);\n"
+" FragColor = ourColor;\n"
 "}\0";
 
 #pragma endregion
@@ -267,7 +269,11 @@ int main() {
         glDrawArrays(GL_TRIANGLES, 0, 3);
 
         // Render the second triangle
+        float timeValue = glfwGetTime();
+        float greenChannel = (sin(timeValue) / 2.0f) + 0.5f;
+        int vertexColorLocation = glGetUniformLocation(shaderProgram2, "ourColor");
         glUseProgram(shaderProgram2);
+        glUniform4f(vertexColorLocation, 0.0f, greenChannel, 0.0f, 1.0f);
         glBindVertexArray(VAO2);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         //glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
