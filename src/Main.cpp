@@ -107,7 +107,7 @@ int main() {
 #pragma endregion
 
     Shader triangleShader("./Shaders/vertexShader.vert", "./Shaders/fragmentShader1.frag");
-    Shader triangleShader2("./Shaders/vertexShader.vert", "./Shaders/fragmentShader2.frag");
+    Shader triangleShader2("./Shaders/vertexShader2.vert", "./Shaders/fragmentShader2.frag");
 
 #pragma region Vertex Array Object - VAO setup
 
@@ -178,6 +178,8 @@ int main() {
             glGetUniformLocation(triangleShader2.ID, "ourColor"),
             0.0f, greenChannel, 0.0f, 1.0f
         );
+        triangleShader2.setFloat("xOffset", 0.7f);
+
         glBindVertexArray(VAO2);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         //glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
