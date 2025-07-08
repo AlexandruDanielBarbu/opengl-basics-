@@ -3,37 +3,9 @@
 
 #include <iostream>
 #include <cmath>
+#include <filesystem>
 
-#pragma region Shaders code
-
-const char* vertexShaderSource = "#version 330 core\n"
-"layout (location = 0) in vec3 aPos;\n"
-"layout (location = 1) in vec3 aColor;\n"
-"out vec3 vertexColor;\n"
-"void main()\n"
-"{\n"
-" gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-" vertexColor = aColor;\n"
-"}\0";
-
-const char* fragmentShaderSource = "#version 330 core\n"
-"out vec4 FragColor;\n"
-"in vec3 vertexColor;\n"
-"void main()\n"
-"{\n"
-" FragColor = vec4(vertexColor, 1.0);\n"
-"}\0";
-
-const char* fragmentShaderSource2 = "#version 330 core\n"
-"out vec4 FragColor;\n"
-"uniform vec4 ourColor;\n"
-"void main()\n"
-"{\n"
-" FragColor = ourColor;\n"
-"}\0";
-
-#pragma endregion
-
+#include "../include/Shader.h"
 
 #pragma region Callbacks
 
@@ -50,7 +22,6 @@ void process_input(GLFWwindow* window) {
 }
 
 #pragma endregion
-
 
 int main() {
 
@@ -135,85 +106,8 @@ int main() {
 
 #pragma endregion
 
-#pragma region Compiling and linking shaders
-
-    // Vertex shader of my triangle
-    unsigned int vertexShader;
-    vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-    glCompileShader(vertexShader);
-
-    int success;
-    char infoLog[512];
-    
-    // Test if vertex shader compiled successfully
-    glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-        std::cerr << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n"
-                  << infoLog << std::endl;
-    }
-
-    // Fragment shader of triangle
-    unsigned int fragmentShader;
-    fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-    glCompileShader(fragmentShader);
-
-    // Compilation check for fragment shader
-    glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-        std::cerr << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n"
-            << infoLog << std::endl;
-    }
-
-    // Fragment shader of yellow triangle
-    unsigned int fragmentShader2;
-    fragmentShader2 = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader2, 1, &fragmentShaderSource2, NULL);
-    glCompileShader(fragmentShader2);
-
-    glGetShaderiv(fragmentShader2, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        glGetShaderInfoLog(fragmentShader2, 512, NULL, infoLog);
-        std::cerr << "ERROR::SHADER::FRAGMENT_2::COMPILATION_FAILED\n"
-            << infoLog << std::endl;
-    }
-
-    // Shader Program - declaration and linking
-    unsigned int shaderProgram;
-    shaderProgram = glCreateProgram();
-    glAttachShader(shaderProgram, vertexShader);
-    glAttachShader(shaderProgram, fragmentShader);
-    glLinkProgram(shaderProgram);
-
-    glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-    if (!success) {
-        glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-        std::cerr << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n"
-            << infoLog << std::endl;
-    }
-
-    unsigned int shaderProgram2;
-    shaderProgram2 = glCreateProgram();
-    glAttachShader(shaderProgram2, vertexShader);
-    glAttachShader(shaderProgram2, fragmentShader2);
-    glLinkProgram(shaderProgram2);
-
-    glGetProgramiv(shaderProgram2, GL_LINK_STATUS, &success);
-    if (!success) {
-        glGetProgramInfoLog(shaderProgram2, 512, NULL, infoLog);
-        std::cerr << "ERROR::SHADER::PROGRAM_2::LINKING_FAILED\n"
-            << infoLog << std::endl;
-    }
-
-    // After linking the two shaders deletion is fine
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
-    glDeleteShader(fragmentShader2);
-
-#pragma endregion
+    Shader triangleShader("./Shaders/vertexShader.vert", "./Shaders/fragmentShader1.frag");
+    Shader triangleShader2("./Shaders/vertexShader.vert", "./Shaders/fragmentShader2.frag");
 
 #pragma region Vertex Array Object - VAO setup
 
@@ -267,16 +161,19 @@ int main() {
         // 2. Use program, bind VAO, draw
         
         // Render first triangle
-        glUseProgram(shaderProgram);
+        triangleShader.use();
         glBindVertexArray(VAO1);
         glDrawArrays(GL_TRIANGLES, 0, 3);
 
         // Render the second triangle
         float timeValue = glfwGetTime();
         float greenChannel = (sin(timeValue) / 2.0f) + 0.5f;
-        int vertexColorLocation = glGetUniformLocation(shaderProgram2, "ourColor");
-        glUseProgram(shaderProgram2);
-        glUniform4f(vertexColorLocation, 0.0f, greenChannel, 0.0f, 1.0f);
+        
+        triangleShader2.use();
+        glUniform4f(
+            glGetUniformLocation(triangleShader2.ID, "ourColor"),
+            0.0f, greenChannel, 0.0f, 1.0f
+        );
         glBindVertexArray(VAO2);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         //glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
