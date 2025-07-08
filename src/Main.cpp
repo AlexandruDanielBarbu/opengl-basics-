@@ -8,20 +8,20 @@
 
 const char* vertexShaderSource = "#version 330 core\n"
 "layout (location = 0) in vec3 aPos;\n"
-"out vec4 vertexColor;\n"
+"layout (location = 1) in vec3 aColor;\n"
+"out vec3 vertexColor;\n"
 "void main()\n"
 "{\n"
 " gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-" vertexColor = vec4(0.5, 0.0, 0.0, 1.0);\n"
+" vertexColor = aColor;\n"
 "}\0";
 
 const char* fragmentShaderSource = "#version 330 core\n"
 "out vec4 FragColor;\n"
-"in vec4 vertexColor;\n"
+"in vec3 vertexColor;\n"
 "void main()\n"
 "{\n"
-" FragColor = vertexColor;\n"
-//" FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+" FragColor = vec4(vertexColor, 1.0);\n"
 "}\0";
 
 const char* fragmentShaderSource2 = "#version 330 core\n"
@@ -93,16 +93,18 @@ int main() {
 
     // Triangle 1
     float vertices1[] = {
-        0.5f, 0.5f, 0.0f,
-        0.0f, 0.5f, 0.0f,
-        0.5f, 0.0f, 0.0f
+      //|--Vertex Data--| |--Color Data--|
+        0.5f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
+        0.0f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
+        0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f
     };
     
     // Triangle 2
     float vertices2[]{
-        -0.5f, -0.5f, 0.0f,
-        0.0f, -0.5f, 0.0f,
-        -0.5f, 0.0f, 0.0f
+      //|--Vertex Data--|   |--Color Data--|
+        -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 0.0f,
+         0.0f, -0.5f, 0.0f, 0.0f, 0.0f, 0.0f,
+        -0.5f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     };
 
     //unsigned int indices[] = {
@@ -119,9 +121,8 @@ int main() {
 
 #pragma endregion
 
-#pragma region VBO setup
+#pragma region Vertex Buffer Object - VBO setup
 
-    // Vertex Buffer Object
     unsigned int VBO1;
     glGenBuffers(1, &VBO1);                                                       // 1. Generate VBO
     glBindBuffer(GL_ARRAY_BUFFER, VBO1);                                          // 2. Bind the buffer
@@ -214,9 +215,8 @@ int main() {
 
 #pragma endregion
 
-#pragma region VAO setup
+#pragma region Vertex Array Object - VAO setup
 
-    // Vertex Array Object  - VAO
     unsigned int VAO1;
     glGenVertexArrays(1, &VAO1);                                                 // 1. Generate VAO           
     glBindVertexArray(VAO1);                                                     // 2. Bind VAO for initialization
@@ -225,8 +225,11 @@ int main() {
     //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);                                 // 4. Tell VAO to use the EBO
 
     // Tell OpenGL how to read the vertex data
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
 
     glBindVertexArray(0);                                                       // Unbind VAO
     glBindBuffer(GL_ARRAY_BUFFER, 0);                                           // Unbind VBO
