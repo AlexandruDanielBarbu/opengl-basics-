@@ -79,6 +79,7 @@ int main() {
 
 #pragma region Texture work
 
+    // Texture 1
     unsigned int textureId;
     glGenTextures(1, &textureId);
     glBindTexture(GL_TEXTURE_2D, textureId);
@@ -100,6 +101,25 @@ int main() {
     
     stbi_image_free(data);
 
+    // Texture 2
+    unsigned int textureId2;
+    glGenTextures(1, &textureId2);
+    glBindTexture(GL_TEXTURE_2D, textureId2);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    int width2, height2, nrChannels2;
+    unsigned char* data2 = stbi_load("./textures/Niko_Bellic.png", &width2, &height2, &nrChannels2, 0);
+
+    if (data2) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width2, height2, 0, GL_RGBA, GL_UNSIGNED_BYTE, data2);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    } else {
+        std::cerr << "Failed to load texture of my facial expression" << std::endl;
+    }
 #pragma endregion
 
 #pragma region EBO setup
@@ -153,6 +173,11 @@ int main() {
     // Wireframe mode
     //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
+    // Set the texture unit of my shader
+    squareShader.use();
+    squareShader.setInt("ourTexture", 0);
+    squareShader.setInt("ourTexture2", 1);
+
     // Render loop
     while (!glfwWindowShouldClose(window)) {
         // Input
@@ -167,7 +192,12 @@ int main() {
 
         // 2. Use program, bind VAO, draw
         squareShader.use();
+
+        glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, textureId);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, textureId2);
+        
         glBindVertexArray(VAO1);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
