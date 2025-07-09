@@ -89,6 +89,8 @@ int main() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
+    stbi_set_flip_vertically_on_load(true);
+
     int width, height, nrChannels;
     unsigned char* data = stbi_load("./textures/triangle_texture.jpg", &width, &height, &nrChannels, 0);
 
@@ -120,6 +122,8 @@ int main() {
     } else {
         std::cerr << "Failed to load texture of my facial expression" << std::endl;
     }
+
+    stbi_image_free(data2);
 #pragma endregion
 
 #pragma region EBO setup
