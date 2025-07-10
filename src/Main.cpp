@@ -189,13 +189,6 @@ int main() {
     // Wireframe mode
     //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-#pragma region GLM code
-    glm::mat4 trans = glm::mat4(1.0f);
-    trans = glm::rotate(trans, glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-    trans = glm::scale(trans, glm::vec3(0.5, 0.5, 0.5));
-
-#pragma endregion
-
 
     // Set the texture unit of my shader
     squareShader.use();
@@ -215,6 +208,16 @@ int main() {
         glClear(GL_COLOR_BUFFER_BIT);
 
         // 2. Use program, bind VAO, draw
+
+#pragma region GLM code
+
+        glm::mat4 trans = glm::mat4(1.0f);
+        trans = glm::translate(trans, glm::vec3(0.5f, -0.5f, 0.0f));
+        trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
+        //trans = glm::scale(trans, glm::vec3(0.5, 0.5, 0.5));
+
+#pragma endregion
+
         squareShader.use();
 
         glActiveTexture(GL_TEXTURE0);
