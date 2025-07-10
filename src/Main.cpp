@@ -1,5 +1,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include <iostream>
 #include <cmath>
@@ -186,6 +189,14 @@ int main() {
     // Wireframe mode
     //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
+#pragma region GLM code
+    glm::mat4 trans = glm::mat4(1.0f);
+    trans = glm::rotate(trans, glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+    trans = glm::scale(trans, glm::vec3(0.5, 0.5, 0.5));
+
+#pragma endregion
+
+
     // Set the texture unit of my shader
     squareShader.use();
     squareShader.setInt("ourTexture", 0);
@@ -210,8 +221,14 @@ int main() {
         glBindTexture(GL_TEXTURE_2D, textureId);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, textureId2);
+        
         squareShader.setFloat("mix_val", mix_value);
-
+        glad_glUniformMatrix4fv(
+            glGetUniformLocation(squareShader.ID, "transform"),
+            1,
+            GL_FALSE,
+            glm::value_ptr(trans)
+        );
         glBindVertexArray(VAO1);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
