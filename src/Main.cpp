@@ -75,7 +75,7 @@ int main() {
 
 #pragma endregion
 
-    // Square
+    // Square 1 
     float vertices1[] = {
       // |--Vertex Data--|  |--Color Data--|  |--Texture Coordinates--|
          0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, // top right
@@ -84,6 +84,16 @@ int main() {
         -0.5f,  0.5f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f // top left
     };
     
+    // I am going to move this one independently
+    // Square 2 
+    float vertices2[] = {
+        // |--Vertex Data--|  |--Color Data--|  |--Texture Coordinates--|
+           0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, // top right
+           0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, // bottom right
+          -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, // bottom left
+          -0.5f,  0.5f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f // top left
+    };
+
     unsigned int indices[] = {
         0, 1, 2, // first triangle
         2, 3, 0  // second triangle
@@ -154,9 +164,15 @@ int main() {
     glBindBuffer(GL_ARRAY_BUFFER, VBO1);                                          // 2. Bind the buffer
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices1), vertices1, GL_STATIC_DRAW);  // 3. Populate the buffer with data
 
+    unsigned int VBO2;
+    glGenBuffers(1, &VBO2);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO2);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices2), vertices2, GL_STATIC_DRAW);
+
 #pragma endregion
 
     Shader squareShader("./Shaders/vertexShader.vert", "./Shaders/fragmentShader1.frag");
+    Shader squareShader2("./Shaders/vertexShader2.vert", "./Shaders/fragmentShader2.frag");
 
 #pragma region Vertex Array Object - VAO setup
 
@@ -184,6 +200,29 @@ int main() {
     glBindBuffer(GL_ARRAY_BUFFER, 0);                                           // Unbind VBO
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);                                   // Unbind EBO
 
+    unsigned int VAO2;
+    glGenVertexArrays(1, &VAO2);
+    glBindVertexArray(VAO2);
+
+    glBindBuffer(GL_ARRAY_BUFFER, VBO2);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+
+    // Position
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    // Color
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    // Texture UV
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+
+    glBindVertexArray(0);                                                       // Unbind VAO
+    glBindBuffer(GL_ARRAY_BUFFER, 0);                                           // Unbind VBO
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);                                   // Unbind EBO
+
 #pragma endregion
 
     // Wireframe mode
@@ -194,6 +233,11 @@ int main() {
     squareShader.use();
     squareShader.setInt("ourTexture", 0);
     squareShader.setInt("ourTexture2", 1);
+
+    // I keep the two images and the mix between them
+    squareShader2.use();
+    squareShader2.setInt("ourTexture", 0);
+    squareShader2.setInt("ourTexture2", 1);
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
@@ -216,6 +260,10 @@ int main() {
         trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
         //trans = glm::scale(trans, glm::vec3(0.5, 0.5, 0.5));
 
+        glm::mat4 trans2 = glm::mat4(1.0f);
+        trans2 = glm::translate(trans2, glm::vec3(-0.5f, 0.5f, 0.0f));
+        trans2 = glm::scale(trans2, glm::vec3(sin(glfwGetTime()), sin(glfwGetTime()), sin(glfwGetTime())));
+
 #pragma endregion
 
         squareShader.use();
@@ -233,6 +281,25 @@ int main() {
             glm::value_ptr(trans)
         );
         glBindVertexArray(VAO1);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+        squareShader2.use();
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, textureId);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, textureId2);
+        
+        // set the mix value
+        squareShader2.setFloat("mix_val", mix_value);
+        
+        // configure the trans matrix
+        glad_glUniformMatrix4fv(
+            glGetUniformLocation(squareShader2.ID, "transform"),
+            1,
+            GL_FALSE,
+            glm::value_ptr(trans2)
+        );
+        glBindVertexArray(VAO2);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
         // 3. Cleanup - unbind VAO
