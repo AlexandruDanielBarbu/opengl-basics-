@@ -75,7 +75,7 @@ int main() {
 
 #pragma endregion
 
-    // Cube 1 
+    // Cube vertices 
     float vertices1[] = {
       // |--Vertex Data--|    |--Texture Coordinates--|
          -0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
@@ -116,6 +116,20 @@ int main() {
         -0.5f, 0.5f, -0.5f, 0.0f, 1.0f
 };
     
+    // Cubes locations
+    glm::vec3 cubePositions[] = {
+        glm::vec3(0.0f, 0.0f, 0.0f),
+        glm::vec3(2.0f, 5.0f, -15.0f),
+        glm::vec3(-1.5f, -2.2f, -2.5f),
+        glm::vec3(-3.8f, -2.0f, -12.3f),
+        glm::vec3(2.4f, -0.4f, -3.5f),
+        glm::vec3(-1.7f, 3.0f, -7.5f),
+        glm::vec3(1.3f, -2.0f, -2.5f),
+        glm::vec3(1.5f, 2.0f, -2.5f),
+        glm::vec3(1.5f, 0.2f, -1.5f),
+        glm::vec3(-1.3f, 1.0f, -1.5f)
+    };
+
     // I am going to move this one independently
     // Square 2 
     float vertices2[] = {
@@ -288,18 +302,13 @@ int main() {
 
         // 2. Use program, bind VAO, draw
 
-#pragma region GLM code
-
-        glm::mat4 model = glm::mat4(1.0f);
-        model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(1.0f, 0.5f, 0.8f));
-
+        // View stays unchanged
         glm::mat4 view = glm::mat4(1.0f);
         view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
-
+        view = glm::rotate(view, glm::radians(10.0f) * (float)tan(glfwGetTime()), glm::vec3(0.0f, 1.0f, 0.0f));
+        // Projection stays unchanged
         glm::mat4 projection = glm::mat4(1.0f);
         projection = glm::perspective(glm::radians(45.0f), 1920.0f / 1080.0f, 0.1f, 100.0f);
-
-#pragma endregion
 
         squareShader.use();
 
@@ -309,14 +318,6 @@ int main() {
         glBindTexture(GL_TEXTURE_2D, textureId2);
         
         squareShader.setFloat("mix_val", mix_value);
-        
-        // Model matrix uniform
-        glad_glUniformMatrix4fv(
-            glGetUniformLocation(squareShader.ID, "model"),
-            1,
-            GL_FALSE,
-            glm::value_ptr(model)
-        );
 
         // View matrix uniform
         glad_glUniformMatrix4fv(
@@ -334,7 +335,25 @@ int main() {
         );
 
         glBindVertexArray(VAO1);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
+
+        for (size_t i = 0; i < 10; i++) {
+
+            glm::mat4 model = glm::mat4(1.0f);
+            model = glm::translate(model, cubePositions[i]);
+            float angle = 20.0f * (i + 1);
+            model = glm::rotate(model, glm::radians(angle) * (float)glfwGetTime(), glm::vec3(1.0f, 0.5f, 0.8f));
+            
+            // Model matrix uniform
+            glad_glUniformMatrix4fv(
+                glGetUniformLocation(squareShader.ID, "model"),
+                1,
+                GL_FALSE,
+                glm::value_ptr(model)
+            );
+    
+            glDrawArrays(GL_TRIANGLES, 0, 36);
+        }
+
 
         //glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
