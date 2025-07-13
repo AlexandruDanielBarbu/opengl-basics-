@@ -255,14 +255,14 @@ int main() {
 
 #pragma region GLM code
 
-        glm::mat4 trans = glm::mat4(1.0f);
-        trans = glm::translate(trans, glm::vec3(0.5f, -0.5f, 0.0f));
-        trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
-        //trans = glm::scale(trans, glm::vec3(0.5, 0.5, 0.5));
+        glm::mat4 model = glm::mat4(1.0f);
+        model = glm::rotate(model, glm::radians((float)glfwGetTime() * 20), glm::vec3(1.0f, 0.0f, 0.0f));
 
-        glm::mat4 trans2 = glm::mat4(1.0f);
-        trans2 = glm::translate(trans2, glm::vec3(-0.5f, 0.5f, 0.0f));
-        trans2 = glm::scale(trans2, glm::vec3(sin(glfwGetTime()), sin(glfwGetTime()), sin(glfwGetTime())));
+        glm::mat4 view = glm::mat4(1.0f);
+        view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+
+        glm::mat4 projection = glm::mat4(1.0f);
+        projection = glm::perspective(glm::radians(45.0f), 1920.0f / 1080.0f, 0.1f, 100.0f);
 
 #pragma endregion
 
@@ -274,33 +274,52 @@ int main() {
         glBindTexture(GL_TEXTURE_2D, textureId2);
         
         squareShader.setFloat("mix_val", mix_value);
+        
+        // Model matrix uniform
         glad_glUniformMatrix4fv(
-            glGetUniformLocation(squareShader.ID, "transform"),
+            glGetUniformLocation(squareShader.ID, "model"),
             1,
             GL_FALSE,
-            glm::value_ptr(trans)
+            glm::value_ptr(model)
         );
+
+        // View matrix uniform
+        glad_glUniformMatrix4fv(
+            glGetUniformLocation(squareShader.ID, "view"),
+            1,
+            GL_FALSE,
+            glm::value_ptr(view)
+        );
+
+        glad_glUniformMatrix4fv(
+            glGetUniformLocation(squareShader.ID, "projection"),
+            1,
+            GL_FALSE,
+            glm::value_ptr(projection)
+        );
+
         glBindVertexArray(VAO1);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
-        squareShader2.use();
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, textureId);
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, textureId2);
-        
-        // set the mix value
-        squareShader2.setFloat("mix_val", mix_value);
-        
-        // configure the trans matrix
-        glad_glUniformMatrix4fv(
-            glGetUniformLocation(squareShader2.ID, "transform"),
-            1,
-            GL_FALSE,
-            glm::value_ptr(trans2)
-        );
-        glBindVertexArray(VAO2);
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+        //squareShader2.use();
+        //glActiveTexture(GL_TEXTURE0);
+        //glBindTexture(GL_TEXTURE_2D, textureId);
+        //glActiveTexture(GL_TEXTURE1);
+        //glBindTexture(GL_TEXTURE_2D, textureId2);
+        //
+        //// set the mix value
+        //squareShader2.setFloat("mix_val", mix_value);
+        //
+        //// configure the trans matrix
+        //glad_glUniformMatrix4fv(
+        //    glGetUniformLocation(squareShader2.ID, "transform"),
+        //    1,
+        //    GL_FALSE,
+        //    glm::value_ptr(trans2)
+        //);
+        //glBindVertexArray(VAO2);
+        //glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
 
         // 3. Cleanup - unbind VAO
         glBindVertexArray(0);
