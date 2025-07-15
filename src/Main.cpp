@@ -318,12 +318,24 @@ int main() {
     // Let OpenGL determine the depth of a fragment
     glEnable(GL_DEPTH_TEST);
 
+    int frameCount = 0;
+    float accumulatedTime = 0;
+
     // Render loop
     while (!glfwWindowShouldClose(window)) {
         // Calculate deltaTime
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
+
+        frameCount++;
+        accumulatedTime += deltaTime;
+
+        if (accumulatedTime > 1.0f) {
+            std::cout << (double)frameCount / accumulatedTime << std::endl;
+            accumulatedTime = 0.0f;
+            frameCount = 0;
+        }
 
         // Input
         process_input(window);
