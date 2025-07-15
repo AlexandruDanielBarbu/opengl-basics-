@@ -11,8 +11,24 @@
 #include "../include/Shader.h"
 #include "../include/stb_image.h"
 
+#pragma region Global variables
+
+// Frame timers
+float deltaTime = 0.0f;
+float lastFrame = 0.0f;
+
+// Fragment shader
 float mix_value = 0.0f;
-float step = 0.1f;
+float step = 2.5f;
+
+// Camera
+float cameraSpeed = 1.0f;
+glm::vec3 cameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
+glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
+glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+
+#pragma endregion
+
 
 #pragma region Callbacks
 
@@ -22,15 +38,29 @@ void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
 
 // Process input of the window
 void process_input(GLFWwindow* window) {
+    float cameraSpeed = 10.0f * deltaTime;
+
     // If i press ESCAPE key I close the window
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
         glfwSetWindowShouldClose(window, true);
     }
     if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
-        mix_value += step;
+        mix_value += step * deltaTime;
     }
     if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
-        mix_value -= step;
+        mix_value -= step * deltaTime;
+    }
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+        cameraPos += cameraSpeed * cameraFront;
+    }
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+        cameraPos -= cameraSpeed * cameraFront;
+    }
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+        cameraPos += glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
+    }
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+        cameraPos -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
     }
 }
 
@@ -290,6 +320,11 @@ int main() {
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
+        // Calculate deltaTime
+        float currentFrame = glfwGetTime();
+        deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
+
         // Input
         process_input(window);
 
@@ -319,11 +354,13 @@ int main() {
         // however it also builds the two matrix that create the lookAt matrix
         float radius = 10.0f;
 
-        view = glm::lookAt(
-            glm::vec3((float)(radius * sin(glfwGetTime())), 0.0f, (float)(radius * cos(glfwGetTime()))),  // camera position
-            glm::vec3(0.0f, 0.0f, 0.0f),  // target position
-            glm::vec3(0.0f, 1.0f, 0.0f)   // world up vector (for calculating cameraRight and cameraUp)
-        );
+        //view = glm::lookAt(
+        //    glm::vec3((float)(radius * sin(glfwGetTime())), 0.0f, (float)(radius * cos(glfwGetTime()))),  // camera position
+        //    glm::vec3(0.0f, 0.0f, 0.0f),  // target position
+        //    glm::vec3(0.0f, 1.0f, 0.0f)   // world up vector (for calculating cameraRight and cameraUp)
+        //);
+
+        view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
 
         // Projection stays unchanged
         glm::mat4 projection = glm::mat4(1.0f);
