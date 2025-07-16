@@ -27,6 +27,13 @@ glm::vec3 cameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
 glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
 glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
 
+// Mouse
+const float sensitivity = 0.1f;
+float lastX = 960, lastY = 540;
+float pitch, yaw;
+bool firstMouseCallback = true;
+
+float mouseZoom = 45.0f;
 #pragma endregion
 
 
@@ -36,6 +43,46 @@ void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
     glViewport(0, 0, width, height);
 }
 
+void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
+    if (firstMouseCallback) {
+        std::cout << "First Mouse Callback: xpos=" << xpos << ", ypos=" << ypos << std::endl;
+        lastX = xpos;
+        lastY = ypos;
+        firstMouseCallback = false;
+    }
+
+    float xOffset = xpos - lastX;
+    float yOffset = lastY - ypos;
+
+    lastX = xpos;
+    lastY = ypos;
+
+    xOffset *= sensitivity;
+    yOffset *= sensitivity;
+
+    yaw    += xOffset;
+    pitch  += yOffset;
+
+    if (pitch > 89.0f)
+        pitch = 89.0f;
+
+    if (pitch < -89.0f)
+        pitch = -89.0f;
+
+    glm::vec3 direction;
+    direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+    direction.y = sin(glm::radians(pitch));
+    direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+    cameraFront = glm::normalize(direction);
+}
+
+void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
+    mouseZoom -= (float)yoffset;
+    if (mouseZoom < 1.0f)
+        mouseZoom = 1.0f;
+    if (mouseZoom > 45.0f)
+        mouseZoom = 45.0f;
+}
 // Process input of the window
 void process_input(GLFWwindow* window) {
     float cameraSpeed = 10.0f * deltaTime;
@@ -103,7 +150,14 @@ int main() {
     // Ideally the callback must be set after creating the window and before the render loop!
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
+    glfwSetCursorPosCallback(window, mouse_callback);
+
+    glfwSetScrollCallback(window, scroll_callback);
+
 #pragma endregion
+
+    // Disable and capture cursor
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     // Cube vertices 
     float vertices1[] = {
@@ -376,7 +430,7 @@ int main() {
 
         // Projection stays unchanged
         glm::mat4 projection = glm::mat4(1.0f);
-        projection = glm::perspective(glm::radians(45.0f), 1920.0f / 1080.0f, 0.1f, 100.0f);
+        projection = glm::perspective(glm::radians(mouseZoom), 1920.0f / 1080.0f, 0.1f, 100.0f);
 
         squareShader.use();
 
