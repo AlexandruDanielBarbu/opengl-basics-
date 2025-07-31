@@ -185,20 +185,10 @@ int main() {
         glm::vec3(-1.3f, 1.0f, -1.5f)
     };
 
-    // I am going to move this one independently
-    // Square 2 
-    float vertices2[] = {
-        // |--Vertex Data--|  |--Color Data--|  |--Texture Coordinates--|
-           0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, // top right
-           0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, // bottom right
-          -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, // bottom left
-          -0.5f,  0.5f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f // top left
-    };
-
-    unsigned int indices[] = {
-        0, 1, 2, // first triangle
-        2, 3, 0  // second triangle
-    };
+    //unsigned int indices[] = {
+    //    0, 1, 2, // first triangle
+    //    2, 3, 0  // second triangle
+    //};
 
 #pragma region Texture work
 
@@ -251,10 +241,10 @@ int main() {
 
 #pragma region EBO setup
 
-    unsigned int EBO;
+    /*unsigned int EBO;
     glGenBuffers(1, &EBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);*/
 
 #pragma endregion
 
@@ -265,15 +255,15 @@ int main() {
     glBindBuffer(GL_ARRAY_BUFFER, VBO1);                                          // 2. Bind the buffer
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices1), vertices1, GL_STATIC_DRAW);  // 3. Populate the buffer with data
 
-    unsigned int VBO2;
+    /*unsigned int VBO2;
     glGenBuffers(1, &VBO2);
     glBindBuffer(GL_ARRAY_BUFFER, VBO2);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices2), vertices2, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices2), vertices2, GL_STATIC_DRAW);*/
 
 #pragma endregion
 
-    Shader squareShader("./Shaders/vertexShader.vert", "./Shaders/fragmentShader1.frag");
-    Shader squareShader2("./Shaders/vertexShader2.vert", "./Shaders/fragmentShader2.frag");
+    Shader containerShader("./Shaders/lightVS.vert", "./Shaders/lightFS.frag");
+    Shader lightShader("./Shaders/sourceLightVS.vert", "./Shaders/sourceLightFS.frag");
 
 #pragma region Vertex Array Object - VAO setup
 
@@ -282,7 +272,7 @@ int main() {
     glBindVertexArray(VAO1);                                                     // 2. Bind VAO for initialization
     
     glBindBuffer(GL_ARRAY_BUFFER, VBO1);                                         // 3. Tell VAO to use the VBO
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);                                  // 4. Tell VAO to use the EBO
+    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);                                  // 4. Tell VAO to use the EBO
 
     // Tell OpenGL how to read the vertex data
     // Position
@@ -301,23 +291,23 @@ int main() {
     glBindBuffer(GL_ARRAY_BUFFER, 0);                                           // Unbind VBO
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);                                   // Unbind EBO
 
-    unsigned int VAO2;
-    glGenVertexArrays(1, &VAO2);
-    glBindVertexArray(VAO2);
+    unsigned int lightVAO;
+    glGenVertexArrays(1, &lightVAO);
+    glBindVertexArray(lightVAO);
 
-    glBindBuffer(GL_ARRAY_BUFFER, VBO2);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO1);
+    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 
     // Position
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
-    // Color
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
+    //// Color
+    //glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    //glEnableVertexAttribArray(1);
 
     // Texture UV
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
 
     glBindVertexArray(0);                                                       // Unbind VAO
@@ -326,25 +316,13 @@ int main() {
 
 #pragma endregion
 
-    // Wireframe mode
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-
-    // Set the texture unit of my shader
-    squareShader.use();
-    squareShader.setInt("ourTexture", 0);
-    squareShader.setInt("ourTexture2", 1);
-
-    // I keep the two images and the mix between them
-    squareShader2.use();
-    squareShader2.setInt("ourTexture", 0);
-    squareShader2.setInt("ourTexture2", 1);
-
     // Let OpenGL determine the depth of a fragment
     glEnable(GL_DEPTH_TEST);
 
     int frameCount = 0;
     float accumulatedTime = 0;
+
+    glm::vec3 lightPos(1.2f, 1.0f, 2.0f);
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
@@ -365,43 +343,44 @@ int main() {
         // Input
         process_input(window);
 
-
 #pragma region Rendering
         
         // 1. Clear screen
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, textureId);
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, textureId2);
-        
-        squareShader.use();
-        squareShader.setFloat("mix_val", mix_value);
+        // Model
+        glm::mat4 model = glm::mat4(1.0);
+        model = glm::translate(model, lightPos);
+        model = glm::scale(model, glm::vec3(0.2f));
 
-        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)1920 / (float)1080, 0.1f, 100.0f);
-        squareShader.setMat4("projection", projection);
-
-        // camera/view transformation
+        // View
         glm::mat4 view = camera.GetViewMatrix();
-        squareShader.setMat4("view", view);
+        
+        // Projection
+        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)1920 / (float)1080, 0.1f, 100.0f);
 
-        // render boxes
+        lightShader.use();
+        lightShader.setMat4("model", model);
+        lightShader.setMat4("view", view);
+        lightShader.setMat4("projection", projection);
+
+        glBindVertexArray(lightVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 36);
+
+        containerShader.use();
+        containerShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+        containerShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+
+        model = glm::mat4(1.0);
+        model = glm::translate(model, cubePositions[0]);
+        
+        containerShader.setMat4("model", model);
+        containerShader.setMat4("view", view);
+        containerShader.setMat4("projection", projection);
+
         glBindVertexArray(VAO1);
-
-        for (size_t i = 0; i < 10; i++) {
-
-            glm::mat4 model = glm::mat4(1.0f);
-            model = glm::translate(model, cubePositions[i]);
-            float angle = 20.0f * (i + 1);
-            model = glm::rotate(model, glm::radians(angle) * (float)glfwGetTime(), glm::vec3(1.0f, 0.5f, 0.8f));
-            
-            // Model matrix uniform
-            squareShader.setMat4("model", model);
-    
-            glDrawArrays(GL_TRIANGLES, 0, 36);
-        }
+        glDrawArrays(GL_TRIANGLES, 0, 36);
 
         // 3. Cleanup - unbind VAO
         glBindVertexArray(0);
