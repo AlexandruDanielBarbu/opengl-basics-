@@ -10,6 +10,7 @@
 
 #include "../include/Shader.h"
 #include "../include/stb_image.h"
+#include "../include/Camera.h"
 
 #pragma region Global variables
 
@@ -22,18 +23,13 @@ float mix_value = 0.0f;
 float step = 2.5f;
 
 // Camera
-float cameraSpeed = 1.0f;
-glm::vec3 cameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
-glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
-glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+Camera camera(glm::vec3(0.0f, 0.0f, 3.0f));
 
 // Mouse
-const float sensitivity = 0.1f;
-float lastX = 960, lastY = 540;
-float pitch, yaw;
+float lastX = 960;
+float lastY = 540;
 bool firstMouseCallback = true;
 
-float mouseZoom = 45.0f;
 #pragma endregion
 
 
@@ -57,58 +53,33 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
     lastX = xpos;
     lastY = ypos;
 
-    xOffset *= sensitivity;
-    yOffset *= sensitivity;
-
-    yaw    += xOffset;
-    pitch  += yOffset;
-
-    if (pitch > 89.0f)
-        pitch = 89.0f;
-
-    if (pitch < -89.0f)
-        pitch = -89.0f;
-
-    glm::vec3 direction;
-    direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-    direction.y = sin(glm::radians(pitch));
-    direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
-    cameraFront = glm::normalize(direction);
+    camera.ProcessMouseMovement(xOffset, yOffset);
 }
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
-    mouseZoom -= (float)yoffset;
-    if (mouseZoom < 1.0f)
-        mouseZoom = 1.0f;
-    if (mouseZoom > 45.0f)
-        mouseZoom = 45.0f;
+    camera.ProcessMouseScroll(static_cast<float>(yoffset));
 }
+
 // Process input of the window
 void process_input(GLFWwindow* window) {
-    float cameraSpeed = 10.0f * deltaTime;
-
     // If i press ESCAPE key I close the window
-    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
-    }
-    if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+        camera.ProcessKeyboard(FORWARD, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+        camera.ProcessKeyboard(BACKWARD, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+        camera.ProcessKeyboard(LEFT, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+        camera.ProcessKeyboard(RIGHT, deltaTime);
+
+    if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
         mix_value += step * deltaTime;
-    }
-    if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
+    if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
         mix_value -= step * deltaTime;
-    }
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
-        cameraPos += cameraSpeed * cameraFront;
-    }
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
-        cameraPos -= cameraSpeed * cameraFront;
-    }
-    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
-        cameraPos += glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
-    }
-    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
-        cameraPos -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
-    }
+
 }
 
 #pragma endregion
@@ -401,61 +372,22 @@ int main() {
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // 2. Use program, bind VAO, draw
-
-        //glm::vec3 cameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
-
-        //glm::vec3 cameraTarget = glm::vec3(0.0f, 0.0f, 0.0f);
-        //glm::vec3 cameraDirection = glm::normalize(cameraPos - cameraTarget);
-
-        //glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f);
-        //glm::vec3 cameraRight = glm::normalize(glm::cross(up, cameraDirection));
-
-        //glm::vec3 cameraUp = glm::cross(cameraDirection, cameraRight);
-
-
-        // View stays unchanged
-        glm::mat4 view;
-        // This function does the same thing as mentioned up,
-        // however it also builds the two matrix that create the lookAt matrix
-        float radius = 10.0f;
-
-        //view = glm::lookAt(
-        //    glm::vec3((float)(radius * sin(glfwGetTime())), 0.0f, (float)(radius * cos(glfwGetTime()))),  // camera position
-        //    glm::vec3(0.0f, 0.0f, 0.0f),  // target position
-        //    glm::vec3(0.0f, 1.0f, 0.0f)   // world up vector (for calculating cameraRight and cameraUp)
-        //);
-
-        view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
-
-        // Projection stays unchanged
-        glm::mat4 projection = glm::mat4(1.0f);
-        projection = glm::perspective(glm::radians(mouseZoom), 1920.0f / 1080.0f, 0.1f, 100.0f);
-
-        squareShader.use();
-
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, textureId);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, textureId2);
         
+        squareShader.use();
         squareShader.setFloat("mix_val", mix_value);
 
-        // View matrix uniform
-        glad_glUniformMatrix4fv(
-            glGetUniformLocation(squareShader.ID, "view"),
-            1,
-            GL_FALSE,
-            glm::value_ptr(view)
-        );
+        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)1920 / (float)1080, 0.1f, 100.0f);
+        squareShader.setMat4("projection", projection);
 
-        glad_glUniformMatrix4fv(
-            glGetUniformLocation(squareShader.ID, "projection"),
-            1,
-            GL_FALSE,
-            glm::value_ptr(projection)
-        );
+        // camera/view transformation
+        glm::mat4 view = camera.GetViewMatrix();
+        squareShader.setMat4("view", view);
 
+        // render boxes
         glBindVertexArray(VAO1);
 
         for (size_t i = 0; i < 10; i++) {
@@ -466,38 +398,10 @@ int main() {
             model = glm::rotate(model, glm::radians(angle) * (float)glfwGetTime(), glm::vec3(1.0f, 0.5f, 0.8f));
             
             // Model matrix uniform
-            glad_glUniformMatrix4fv(
-                glGetUniformLocation(squareShader.ID, "model"),
-                1,
-                GL_FALSE,
-                glm::value_ptr(model)
-            );
+            squareShader.setMat4("model", model);
     
             glDrawArrays(GL_TRIANGLES, 0, 36);
         }
-
-
-        //glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-
-        //squareShader2.use();
-        //glActiveTexture(GL_TEXTURE0);
-        //glBindTexture(GL_TEXTURE_2D, textureId);
-        //glActiveTexture(GL_TEXTURE1);
-        //glBindTexture(GL_TEXTURE_2D, textureId2);
-        //
-        //// set the mix value
-        //squareShader2.setFloat("mix_val", mix_value);
-        //
-        //// configure the trans matrix
-        //glad_glUniformMatrix4fv(
-        //    glGetUniformLocation(squareShader2.ID, "transform"),
-        //    1,
-        //    GL_FALSE,
-        //    glm::value_ptr(trans2)
-        //);
-        //glBindVertexArray(VAO2);
-        //glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-
 
         // 3. Cleanup - unbind VAO
         glBindVertexArray(0);
