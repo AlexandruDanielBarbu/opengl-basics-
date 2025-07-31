@@ -130,6 +130,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\Camera.cpp" />
     <ClCompile Include="src\Main.cpp" />
     <ClCompile Include="src\glad.c" />
     <ClCompile Include="src\my_stb_image.cpp" />
@@ -139,6 +140,7 @@
     <None Include="Shaders\vertexShader.vert" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\Camera.h" />
     <ClInclude Include="include\Shader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
