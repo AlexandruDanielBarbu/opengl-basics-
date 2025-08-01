@@ -336,7 +336,6 @@ int main() {
 
     containerShader.use();
     containerShader.setVec3("lightPos", lightPos);
-    containerShader.setVec3("viewPos", camera.Position);
     
 
     // Render loop
@@ -386,6 +385,8 @@ int main() {
         containerShader.use();
         containerShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
         containerShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+        containerShader.setVec3("viewPos", camera.Position);
+
 
         model = glm::mat4(1.0);
         model = glm::translate(model, cubePositions[0]);
