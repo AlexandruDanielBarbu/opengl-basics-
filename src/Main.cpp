@@ -336,6 +336,8 @@ int main() {
 
     containerShader.use();
     containerShader.setVec3("lightPos", lightPos);
+    containerShader.setVec3("viewPos", camera.Position);
+    
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {

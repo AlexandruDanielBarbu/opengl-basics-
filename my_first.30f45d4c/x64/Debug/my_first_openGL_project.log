@@ -5,5 +5,5 @@ D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(50,19): warning C4244: 'ini
 D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(51,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
 D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(53,13): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
 D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(54,13): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(343,28): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(345,28): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
   my_first_openGL_project.vcxproj -> D:\Hobby\openGL\my_first_openGL_project\x64\Debug\my_first_openGL_project.exe
