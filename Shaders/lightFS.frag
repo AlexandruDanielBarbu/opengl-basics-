@@ -9,6 +9,8 @@ uniform vec3 objectColor;
 uniform vec3 lightColor;
 uniform vec3 lightPos;
 uniform vec3 viewPos;
+uniform float shinyValue;
+
 
 void main()
 {
@@ -29,7 +31,7 @@ void main()
  vec3 viewDir = normalize(viewPos - FragPos);
  vec3 reflectionDir = reflect(-lightDir, norm);
 
- float spec = pow(max(dot(viewDir, reflectionDir), 0.0), 32);
+ float spec = pow(max(dot(viewDir, reflectionDir), 0.0), shinyValue);
  vec3 specular = specularStrength * spec * lightColor;
 
 

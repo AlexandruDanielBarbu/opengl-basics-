@@ -84,9 +84,9 @@ public:
         if (direction == RIGHT)
             Position += Right * velocity;
         if (direction == UP)
-            Position += Up * velocity;
+            Position += glm::vec3(0.0f, 1.0f, 0.0f) * velocity;
         if (direction == DOWN)
-            Position -= Up * velocity;
+            Position -= glm::vec3(0.0f, 1.0f, 0.0f) * velocity;
         //Position.y = 0.0f; // FPS style camera system
     }
 

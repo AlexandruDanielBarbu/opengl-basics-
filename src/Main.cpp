@@ -23,13 +23,21 @@ float mix_value = 0.0f;
 float step = 2.5f;
 
 // Camera
-Camera camera(glm::vec3(0.0f, 0.0f, 3.0f));
+//Camera camera(glm::vec3(0.0f, 0.0f, 3.0f));
+Camera camera(glm::vec3(-3.0f, 3.0f, 3.0f));
 
 // Mouse
 float lastX = 960;
 float lastY = 540;
 bool firstMouseCallback = true;
 
+
+// Light
+float lightDistance = 1.0f;
+float lightDistanceStep = 2.0f;
+
+float shiny = 32;
+float shinyStep = 10;
 #pragma endregion
 
 
@@ -75,16 +83,25 @@ void process_input(GLFWwindow* window) {
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
         camera.ProcessKeyboard(RIGHT, deltaTime);
     
-    if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-        camera.ProcessKeyboard(UP, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
+        camera.ProcessKeyboard(UP, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
         camera.ProcessKeyboard(DOWN, deltaTime);
 
     if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
-        mix_value += step * deltaTime;
+        lightDistance += lightDistanceStep * deltaTime;
     if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
-        mix_value -= step * deltaTime;
+        lightDistance -= lightDistanceStep * deltaTime;
 
+    if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+        shiny += shinyStep * deltaTime;
+        std::cout << "SHINY " << shiny << std::endl;
+    }
+    if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
+        shiny -= shinyStep * deltaTime;
+        std::cout << "SHINY other " << shiny << std::endl;
+
+    }
 }
 
 #pragma endregion
@@ -332,11 +349,7 @@ int main() {
     int frameCount = 0;
     float accumulatedTime = 0;
 
-    glm::vec3 lightPos(1.2f, 1.0f, 2.0f);
-
-    containerShader.use();
-    containerShader.setVec3("lightPos", lightPos);
-    
+    glm::vec3 lightPosStart(1.0f, 1.0f, 1.0f);
 
     // Render loop
     while (!glfwWindowShouldClose(window)) {
@@ -363,6 +376,8 @@ int main() {
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        glm::vec3 lightPos = lightPosStart * glm::vec3(cos(glfwGetTime()), abs(sin(glfwGetTime())), cos(glfwGetTime())) * lightDistance;
+        
         // Model
         glm::mat4 model = glm::mat4(1.0);
         model = glm::translate(model, lightPos);
@@ -379,6 +394,7 @@ int main() {
         lightShader.setMat4("view", view);
         lightShader.setMat4("projection", projection);
 
+
         glBindVertexArray(lightVAO);
         glDrawArrays(GL_TRIANGLES, 0, 36);
 
@@ -386,6 +402,8 @@ int main() {
         containerShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
         containerShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
         containerShader.setVec3("viewPos", camera.Position);
+        containerShader.setVec3("lightPos", lightPos);
+        containerShader.setFloat("shinyValue", shiny);
 
 
         model = glm::mat4(1.0);
