@@ -7,7 +7,6 @@ struct Material {
  float shininess;
 };
 
-uniform Material material;
 
 struct Light {
  vec3 position;
@@ -16,16 +15,14 @@ struct Light {
  vec3 specular;
 };
 
-uniform Light light;
-
 in vec3 Normal;
 in vec3 FragPos;
 
 out vec4 FragColor;
 
-uniform vec3 lightPos;
 uniform vec3 viewPos;
-
+uniform Material material;
+uniform Light light;
 
 void main()
 {
@@ -34,7 +31,7 @@ void main()
 
  // Step 2 - Diffuse
  vec3 norm = normalize(Normal);
- vec3 lightDir = normalize(lightPos - FragPos);
+ vec3 lightDir = normalize(light.position - FragPos);
  
  float diff = max(dot(norm, lightDir), 0.0);
  vec3 diffuse = light.diffuse * (diff * material.diffuse);

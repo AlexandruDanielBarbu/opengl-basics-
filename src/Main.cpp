@@ -406,19 +406,19 @@ int main() {
         glDrawArrays(GL_TRIANGLES, 0, 36);
 
         containerShader.use();
-        containerShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-        containerShader.setVec3("lightPos", lightPos);
         containerShader.setVec3("viewPos", camera.Position);
+        
+        containerShader.setVec3("light.position", lightPos);
+        containerShader.setVec3("light.ambient", glm::vec3(0.0f, 0.0f, 1.0f));
+        containerShader.setVec3("light.diffuse", glm::vec3(0.0f, 1.0f, 0.0f));
+        containerShader.setVec3("light.specular", glm::vec3(1.0f, 0.0f, 0.0f));
+
 
         // gold material
         containerShader.setVec3("material.ambient", glm::vec3(0.24725f, 0.1995f, 0.0745f));
         containerShader.setVec3("material.diffuse", glm::vec3(0.75164f,	0.60648f, 0.22648f));
         containerShader.setVec3("material.specular", glm::vec3(0.628281f, 0.555802f, 0.366065f));
         containerShader.setFloat("material.shininess", 32);
-
-        containerShader.setVec3("light.ambient", glm::vec3(1.0f, 1.0f, 1.0f));
-        containerShader.setVec3("light.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
-        containerShader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
 
 
