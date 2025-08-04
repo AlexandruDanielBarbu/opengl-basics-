@@ -23,8 +23,8 @@ float mix_value = 0.0f;
 float step = 2.5f;
 
 // Camera
-//Camera camera(glm::vec3(0.0f, 0.0f, 3.0f));
-Camera camera(glm::vec3(-3.0f, 3.0f, 3.0f));
+Camera camera(glm::vec3(0.0f, 0.0f, 3.0f));
+//Camera camera(glm::vec3(-3.0f, 3.0f, 3.0f));
 
 // Mouse
 float lastX = 960;
@@ -93,15 +93,14 @@ void process_input(GLFWwindow* window) {
     if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
         lightDistance -= lightDistanceStep * deltaTime;
 
-    if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+    /*if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
         shiny += shinyStep * deltaTime;
         std::cout << "SHINY " << shiny << std::endl;
     }
     if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
         shiny -= shinyStep * deltaTime;
         std::cout << "SHINY other " << shiny << std::endl;
-
-    }
+    }*/
 }
 
 #pragma endregion
@@ -376,7 +375,7 @@ int main() {
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        glm::vec3 lightPos = lightPosStart * glm::vec3(cos(glfwGetTime()), abs(sin(glfwGetTime())), cos(glfwGetTime())) * lightDistance;
+        glm::vec3 lightPos = lightPosStart /** glm::vec3(cos(glfwGetTime()), abs(sin(glfwGetTime())), cos(glfwGetTime())) * lightDistance*/;
         
         // Model
         glm::mat4 model = glm::mat4(1.0);
@@ -389,21 +388,38 @@ int main() {
         // Projection
         glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)1920 / (float)1080, 0.1f, 100.0f);
 
+        // Light color
+        glm::vec3 lightColor;
+        lightColor.x = sin(glfwGetTime() * 2.0f);
+        lightColor.y = sin(glfwGetTime() * 0.7f);
+        lightColor.z = sin(glfwGetTime() * 1.3f);
+        glm::vec3 diffuseColor = lightColor * glm::vec3(0.5f);
+        glm::vec3 ambientColor = diffuseColor * glm::vec3(0.2f);
+
         lightShader.use();
         lightShader.setMat4("model", model);
         lightShader.setMat4("view", view);
         lightShader.setMat4("projection", projection);
-
+        lightShader.setVec3("lightColor", lightColor);
 
         glBindVertexArray(lightVAO);
         glDrawArrays(GL_TRIANGLES, 0, 36);
 
         containerShader.use();
-        containerShader.setVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
         containerShader.setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-        containerShader.setVec3("viewPos", camera.Position);
         containerShader.setVec3("lightPos", lightPos);
-        containerShader.setFloat("shinyValue", shiny);
+        containerShader.setVec3("viewPos", camera.Position);
+
+        // gold material
+        containerShader.setVec3("material.ambient", glm::vec3(0.24725f, 0.1995f, 0.0745f));
+        containerShader.setVec3("material.diffuse", glm::vec3(0.75164f,	0.60648f, 0.22648f));
+        containerShader.setVec3("material.specular", glm::vec3(0.628281f, 0.555802f, 0.366065f));
+        containerShader.setFloat("material.shininess", 32);
+
+        containerShader.setVec3("light.ambient", glm::vec3(1.0f, 1.0f, 1.0f));
+        containerShader.setVec3("light.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
+        containerShader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+
 
 
         model = glm::mat4(1.0);
