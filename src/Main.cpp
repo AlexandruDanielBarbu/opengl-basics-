@@ -24,13 +24,11 @@ float step = 2.5f;
 
 // Camera
 Camera camera(glm::vec3(0.0f, 0.0f, 3.0f));
-//Camera camera(glm::vec3(-3.0f, 3.0f, 3.0f));
 
 // Mouse
 float lastX = 960;
 float lastY = 540;
 bool firstMouseCallback = true;
-
 
 // Light
 float lightDistance = 1.0f;
@@ -218,10 +216,10 @@ int main() {
 
 #pragma region Texture work
 
-    // Texture 1
-    unsigned int textureId;
-    glGenTextures(1, &textureId);
-    glBindTexture(GL_TEXTURE_2D, textureId);
+    // Loading the crate texture (diffuse map)
+    unsigned int crateDiffuseMapTextureID;
+    glGenTextures(1, &crateDiffuseMapTextureID);
+    glBindTexture(GL_TEXTURE_2D, crateDiffuseMapTextureID);
     
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -231,21 +229,21 @@ int main() {
     stbi_set_flip_vertically_on_load(true);
 
     int width, height, nrChannels;
-    unsigned char* data = stbi_load("./textures/triangle_texture.jpg", &width, &height, &nrChannels, 0);
+    unsigned char* data = stbi_load("./textures/container2.png", &width, &height, &nrChannels, 0);
 
     if (data) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
         glGenerateMipmap(GL_TEXTURE_2D);
     } else {
-        std::cerr << "Failed to load texture" << std::endl;
+        std::cerr << "Failed to load crate texture" << std::endl;
     }
     
     stbi_image_free(data);
 
-    // Texture 2
-    unsigned int textureId2;
-    glGenTextures(1, &textureId2);
-    glBindTexture(GL_TEXTURE_2D, textureId2);
+    // Crate Texture - specular map
+    unsigned int crateSpecularMapTextureID;
+    glGenTextures(1, &crateSpecularMapTextureID);
+    glBindTexture(GL_TEXTURE_2D, crateSpecularMapTextureID);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -253,13 +251,13 @@ int main() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
     int width2, height2, nrChannels2;
-    unsigned char* data2 = stbi_load("./textures/Niko_Bellic.png", &width2, &height2, &nrChannels2, 0);
+    unsigned char* data2 = stbi_load("./textures/container2_specMap.png", &width2, &height2, &nrChannels2, 0);
 
     if (data2) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width2, height2, 0, GL_RGBA, GL_UNSIGNED_BYTE, data2);
         glGenerateMipmap(GL_TEXTURE_2D);
     } else {
-        std::cerr << "Failed to load texture of my facial expression" << std::endl;
+        std::cerr << "Failed to load texture of specular." << std::endl;
     }
 
     stbi_image_free(data2);
@@ -389,18 +387,18 @@ int main() {
         glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)1920 / (float)1080, 0.1f, 100.0f);
 
         // Light color
-        glm::vec3 lightColor;
-        lightColor.x = sin(glfwGetTime() * 2.0f);
-        lightColor.y = sin(glfwGetTime() * 0.7f);
-        lightColor.z = sin(glfwGetTime() * 1.3f);
-        glm::vec3 diffuseColor = lightColor * glm::vec3(0.5f);
-        glm::vec3 ambientColor = diffuseColor * glm::vec3(0.2f);
+        //glm::vec3 lightColor;
+        //lightColor.x = sin(glfwGetTime() * 2.0f);
+        //lightColor.y = sin(glfwGetTime() * 0.7f);
+        //lightColor.z = sin(glfwGetTime() * 1.3f);
+        //glm::vec3 diffuseColor = lightColor * glm::vec3(0.5f);
+        //glm::vec3 ambientColor = diffuseColor * glm::vec3(0.2f);
 
         lightShader.use();
         lightShader.setMat4("model", model);
         lightShader.setMat4("view", view);
         lightShader.setMat4("projection", projection);
-        lightShader.setVec3("lightColor", lightColor);
+        lightShader.setVec3("lightColor", glm::vec3(1.0f));
 
         glBindVertexArray(lightVAO);
         glDrawArrays(GL_TRIANGLES, 0, 36);
@@ -409,18 +407,22 @@ int main() {
         containerShader.setVec3("viewPos", camera.Position);
         
         containerShader.setVec3("light.position", lightPos);
-        containerShader.setVec3("light.ambient", glm::vec3(0.0f, 0.0f, 1.0f));
-        containerShader.setVec3("light.diffuse", glm::vec3(0.0f, 1.0f, 0.0f));
-        containerShader.setVec3("light.specular", glm::vec3(1.0f, 0.0f, 0.0f));
+        containerShader.setVec3("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
+        containerShader.setVec3("light.diffuse", glm::vec3(0.7f, 0.7f, 0.7f));
+        containerShader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
 
         // gold material
-        containerShader.setVec3("material.ambient", glm::vec3(0.24725f, 0.1995f, 0.0745f));
-        containerShader.setVec3("material.diffuse", glm::vec3(0.75164f,	0.60648f, 0.22648f));
-        containerShader.setVec3("material.specular", glm::vec3(0.628281f, 0.555802f, 0.366065f));
+        containerShader.setInt("material.diffuse", 0);
+        containerShader.setInt("material.specular", 1);
+
         containerShader.setFloat("material.shininess", 32);
 
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, crateDiffuseMapTextureID);
 
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, crateSpecularMapTextureID);
 
         model = glm::mat4(1.0);
         model = glm::translate(model, cubePositions[0]);

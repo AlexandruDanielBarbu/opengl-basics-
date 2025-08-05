@@ -1,24 +1,9 @@
 ﻿  Main.cpp
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(53,17): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(54,17): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(58,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(59,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(61,13): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(62,13): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(356,28): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(393,27): warning C4244: '=': conversion from 'double' to 'T', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(393,27): warning C4244:         with
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(393,27): warning C4244:         [
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(393,27): warning C4244:             T=float
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(393,27): warning C4244:         ]
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(394,27): warning C4244: '=': conversion from 'double' to 'T', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(394,27): warning C4244:         with
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(394,27): warning C4244:         [
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(394,27): warning C4244:             T=float
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(394,27): warning C4244:         ]
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(395,27): warning C4244: '=': conversion from 'double' to 'T', possible loss of data
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(395,27): warning C4244:         with
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(395,27): warning C4244:         [
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(395,27): warning C4244:             T=float
-D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(395,27): warning C4244:         ]
+D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(51,17): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(52,17): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(56,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(57,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(59,13): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(60,13): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+D:\Hobby\openGL\my_first_openGL_project\src\Main.cpp(354,28): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
   my_first_openGL_project.vcxproj -> D:\Hobby\openGL\my_first_openGL_project\x64\Debug\my_first_openGL_project.exe
