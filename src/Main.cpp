@@ -416,7 +416,7 @@ int main() {
         containerShader.setInt("material.diffuse", 0);
         containerShader.setInt("material.specular", 1);
 
-        containerShader.setFloat("material.shininess", 32);
+        containerShader.setFloat("material.shininess", 4);
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, crateDiffuseMapTextureID);
