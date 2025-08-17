@@ -386,14 +386,6 @@ int main() {
         // Projection
         glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)1920 / (float)1080, 0.1f, 100.0f);
 
-        // Light color
-        //glm::vec3 lightColor;
-        //lightColor.x = sin(glfwGetTime() * 2.0f);
-        //lightColor.y = sin(glfwGetTime() * 0.7f);
-        //lightColor.z = sin(glfwGetTime() * 1.3f);
-        //glm::vec3 diffuseColor = lightColor * glm::vec3(0.5f);
-        //glm::vec3 ambientColor = diffuseColor * glm::vec3(0.2f);
-
         lightShader.use();
         lightShader.setMat4("model", model);
         lightShader.setMat4("view", view);
@@ -403,19 +395,24 @@ int main() {
         glBindVertexArray(lightVAO);
         glDrawArrays(GL_TRIANGLES, 0, 36);
 
+        // Draw containers
         containerShader.use();
         containerShader.setVec3("viewPos", camera.Position);
         
+        // In fragment shader i work with vectors that point away from my object, so i expect the negated vector instead
+        //containerShader.setVec3("light.direction", -lightPos);
         containerShader.setVec3("light.position", lightPos);
         containerShader.setVec3("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
         containerShader.setVec3("light.diffuse", glm::vec3(0.7f, 0.7f, 0.7f));
         containerShader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
+        containerShader.setFloat("light.constant", 1.0f);
+        containerShader.setFloat("light.linear", 0.09f);
+        containerShader.setFloat("light.quadratic", 0.032f);
 
         // gold material
         containerShader.setInt("material.diffuse", 0);
         containerShader.setInt("material.specular", 1);
-
         containerShader.setFloat("material.shininess", 4);
 
         glActiveTexture(GL_TEXTURE0);
@@ -424,15 +421,22 @@ int main() {
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, crateSpecularMapTextureID);
 
-        model = glm::mat4(1.0);
-        model = glm::translate(model, cubePositions[0]);
-        
-        containerShader.setMat4("model", model);
         containerShader.setMat4("view", view);
         containerShader.setMat4("projection", projection);
 
         glBindVertexArray(VAO1);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
+        
+        for (int i = 0; i < 10; i++) {
+            model = glm::mat4(1.0f);
+            model = glm::translate(model, cubePositions[i]);
+            float angle = 20.0f * i;
+            model = glm::rotate(model, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
+
+            containerShader.setMat4("model", model);
+
+            glDrawArrays(GL_TRIANGLES, 0, 36);
+        }
+        
 
         // 3. Cleanup - unbind VAO
         glBindVertexArray(0);
